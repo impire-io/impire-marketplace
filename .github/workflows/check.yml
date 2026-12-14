@@ -1,0 +1,41 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  marketplace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: marketplace.json is valid
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys
+          with open("marketplace.json") as f:
+              m = json.load(f)
+          allowed = {"name", "display", "description", "keeper", "registries", "solutions"}
+          errs = [f"unknown field {k}" for k in m if k not in allowed]
+          if not re.fullmatch(r"[a-z0-9]([a-z0-9-]*[a-z0-9])?", m.get("name", "")):
+              errs.append("name is not [a-z0-9-]+")
+          if not m.get("display"):
+              errs.append("display is empty")
+          if not isinstance(m.get("solutions"), list):
+              errs.append("solutions is not a list")
+          seen = set()
+          for s in m.get("solutions", []):
+              n, p = s.get("name", ""), s.get("path", "")
+              if n in seen:
+                  errs.append(f"solution {n} listed twice")
+              seen.add(n)
+              if not os.path.isfile(p):
+                  errs.append(f"solution {n}: no manifest at {p}")
+          if errs:
+              print("\n".join(errs)); sys.exit(1)
+          print("marketplace.json ok:", len(m["solutions"]), "solutions")
+          PY
