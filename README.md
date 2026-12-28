@@ -13,4 +13,13 @@ solution is listed there by a name and the path of its manifest in this
 repository, the manifest naming every image by reference and digest.
 
 Anyone can read this repository; changes come by pull request, and the check
-validates `marketplace.json` before they merge.
+validates `marketplace.json` before they merge (the job `marketplace` of
+`.github/workflows/check.yml`).
+
+Every manifest `marketplace.json` lists passes the manifest check of the
+library, `impire-sdk-go`, at the version `go.mod` pins (the job `manifests`,
+`cmd/manifests`): a pull request listing one the check refuses fails, naming
+the field. A manifest is written in grammar `1`; one with no `grammar` is
+refused for it. The solutions service checks every manifest again when it
+reads the repository, and decides. `make manifests` runs the check here;
+`make fmt && make test && make lint` is the gate before every commit.
