@@ -20,6 +20,8 @@ Every manifest `marketplace.json` lists passes the manifest check of the
 library, `impire-sdk-go`, at the version `go.mod` pins (the job `manifests`,
 `cmd/manifests`): a pull request listing one the check refuses fails, naming
 the field. A manifest is written in grammar `1`; one with no `grammar` is
-refused for it. The solutions service checks every manifest again when it
+refused for it. The check is advisory: what only the platform decides, such as
+the names it keeps for itself, what a key may hold and how a view is processed,
+it does not look at. The solutions service checks every manifest again when it
 reads the repository, and decides. `make manifests` runs the check here;
 `make fmt && make test && make lint` is the gate before every commit.

@@ -2,7 +2,7 @@ module github.com/impire-io/impire-marketplace
 
 go 1.26.0
 
-require github.com/impire-io/impire-sdk-go v0.299.0
+require github.com/impire-io/impire-sdk-go v0.304.0
 
 require (
 	cel.dev/expr v0.25.1 // indirect

@@ -51,6 +51,28 @@ func TestAManifestInGrammarOnePassesTheCheck(t *testing.T) {
 	}
 }
 
+// The strict read alone admits this one: its keys, types and grammar are
+// right, and the grammar's checks after it refuse the stage.
+func TestAFieldTheGrammarRefusesFailsTheCheckNamingIt(t *testing.T) {
+	root := marketplace(t, "grammar-1.json")
+	path := filepath.Join(root, "notes", "manifest.json")
+	manifest, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	manifest = bytes.Replace(manifest, []byte(`"beta"`), []byte(`"done"`), 1)
+	if err := os.WriteFile(path, manifest, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+	if code := run(root, &stdout, &stderr); code != 1 {
+		t.Fatalf("exit %d, want 1; stdout %q", code, stdout.String())
+	}
+	if !strings.HasPrefix(stderr.String(), "solution notes: notes/manifest.json: stage: ") {
+		t.Fatalf("refusal %q does not name the field", stderr.String())
+	}
+}
+
 func TestAListedManifestThatIsNotThereFailsTheCheck(t *testing.T) {
 	root := marketplace(t, "grammar-1.json")
 	if err := os.Remove(filepath.Join(root, "notes", "manifest.json")); err != nil {

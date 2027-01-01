@@ -77,18 +77,21 @@ func check(root string) (refusals []string, checked int, err error) {
 	return refusals, checked, nil
 }
 
-// checkManifest is the library's check of one manifest: its strict read,
-// which refuses a manifest of another grammar naming `grammar` and a key the
-// grammar does not hold naming the key, and then its validation, each refusal
-// naming the field.
+// checkManifest is the library's check of one manifest, the one it carries for
+// whoever writes a manifest (solution.Advise): its strict read, which refuses
+// a manifest of another grammar naming `grammar` and a key the grammar does
+// not hold naming the key, and then the grammar's checks, each refusal naming
+// the field. What only the platform decides — its own names, the ceiling, a
+// view's processing — it does not look at.
 func checkManifest(path string) error {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return err
 	}
-	m, err := solution.DecodeManifest(data)
-	if err != nil {
-		return err
+	// Refusal is a pointer to a type: returned as it is, a nil one would be
+	// an error that is not nil.
+	if advice := solution.Advise(data); advice.Refusal != nil {
+		return advice.Refusal
 	}
-	return m.Validate()
+	return nil
 }
